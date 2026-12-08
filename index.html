@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Boredom Lab — Anti-Gabut Playground</title>
+  <style>
+    :root {
+      --bg: #f7f4eb;
+      --surface: #ffffff;
+      --ink: #141414;
+      --accent-yellow: #ffd43b;
+      --accent-pink: #ff6b9d;
+      --accent-cyan: #38d9a9;
+      --accent-purple: #9775fa;
+      --border: 3px solid #141414;
+      --shadow: 6px 6px 0px #141414;
+      --shadow-sm: 3px 3px 0px #141414;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#14141422 1.2px, transparent 1.2px);
+      background-size: 20px 20px;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 24px 16px 64px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: var(--accent-yellow);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    header h1 {
+      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+    }
+
+    header p {
+      margin-top: 6px;
+      font-weight: 500;
+      opacity: 0.88;
+    }
+
+    .badge {
+      background: var(--surface);
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: var(--border);
+      box-shadow: var(--shadow);
+      border-radius: 16px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-wide {
+      grid-column: 1 / -1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      border: var(--border);
+      box-shadow: var(--shadow-sm);
+      border-radius: 10px;
+      padding: 10px 14px;
+      background: var(--surface);
+      color: var(--ink);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
+    }
+
+    button:hover {
+      background: #f1f3f5;
+    }
+
+    button:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px #141414;
+    }
+
+    button.active {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--accent-pink);
+      color: var(--ink);
+      font-size: 1rem;
+      padding: 12px 18px;
+    }
+
+    .btn-primary:hover {
+      background: #ff528b;
+    }
+
+    .btn-cyan {
+      background: var(--accent-cyan);
+    }
+
+    .quest-box {
+      background: #fff9db;
+      border: 2.5px dashed #141414;
+      border-radius: 12px;
+      padding: 18px;
+      min-height: 110px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .quest-tag {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--accent-yellow);
+      border: 2px solid var(--ink);
+      padding: 2px 8px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .quest-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      line-height: 1.4;
+    }
+
+    /* Bubble Wrap */
+    .bubble-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 8px;
+      user-select: none;
+    }
+
+    .bubble {
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      background: radial-gradient(circle at 30% 30%, #ffffff, #a5f3fc 65%, #38bdf8);
+      box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.15), 2px 2px 0px var(--ink);
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+
+    .bubble:hover {
+      transform: scale(1.05);
+    }
+
+    .bubble.popped {
+      background: #e9ecef;
+      box-shadow: inset 2px 2px 5px rgba(0, 0, 0, 0.18);
+      transform: scale(0.92);
+    }
+
+    /* Sketchpad */
+    canvas {
+      width: 100%;
+      height: 300px;
+      background: #141414;
+      border: var(--border);
+      border-radius: 12px;
+      touch-action: none;
+      cursor: crosshair;
+      display: block;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2.5px solid var(--ink);
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .swatch.selected {
+      outline: 3px solid var(--accent-yellow);
+      transform: scale(1.12);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>BOREDOM LAB</h1>
+        <p>Ruang eksperimen kecil buat ngusir gabut tanpa mikir berat.</p>
+      </div>
+      <div class="badge" id="pop-counter">Popped: 0</div>
+    </header>
+
+    <div class="grid">
+      <!-- 1. Random Quest Generator -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">🎲 Gabut Quest</h2>
+        </div>
+
+        <div class="pill-row" id="mood-filters">
+          <button class="active" data-mood="all">Semua</button>
+          <button data-mood="receh">Receh</button>
+          <button data-mood="santai">Santai</button>
+          <button data-mood="kilat">Kilat (2 Menit)</button>
+        </div>
+
+        <div class="quest-box">
+          <span class="quest-tag" id="quest-mood">SIAP MAIN</span>
+          <p class="quest-text" id="quest-text">Klik tombol di bawah buat dapetin misi random!</p>
+        </div>
+
+        <button class="btn-primary" id="roll-quest">Acak Misi Baru</button>
+      </section>
+
+      <!-- 2. Bubble Pop -->
+      <section class="card">
+        <div class="card-header">
+          <h2 class="card-title">🫧 Bubble Pop</h2>
+          <button class="btn-cyan" id="reset-bubbles">Refill</button>
+        </div>
+        <p style="font-size: 0.92rem; opacity: 0.85;">
+          Klik atau geser kursor untuk meletuskan gelembung.
+        </p>
+        <div class="bubble-grid" id="bubble-grid"></div>
+      </section>
+
+      <!-- 3. Neon Sketchpad -->
+      <section class="card card-wide">
+        <div class="card-header">
+          <h2 class="card-title">✨ Neon Doodle Pad</h2>
+          <button id="clear-canvas">Bersihkan Kanvas</button>
+        </div>
+
+        <div class="toolbar">
+          <div class="pill-row" id="color-swatches">
+            <div class="swatch selected" data-color="#38d9a9" style="background:#38d9a9;"></div>
+            <div class="swatch" data-color="#ff6b9d" style="background:#ff6b9d;"></div>
+            <div class="swatch" data-color="#ffd43b" style="background:#ffd43b;"></div>
+            <div class="swatch" data-color="#9775fa" style="background:#9775fa;"></div>
+            <div class="swatch" data-color="#4dabf7" style="background:#4dabf7;"></div>
+          </div>
+
+          <div class="pill-row">
+            <label style="font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 8px;">
+              Tebal Kuas
+              <input type="range" id="brush-size" min="2" max="18" value="5" />
+            </label>
+          </div>
+        </div>
+
+        <canvas id="pad"></canvas>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    // --- 1. GABUT QUEST ---
+    const quests = [
+      { mood: "receh", text: "Bikin 3 baris puisi dramatis tentang sendok yang jatuh ke lantai." },
+      { mood: "receh", text: "Kasih nama ilmiah buat kucing atau hewan terdekatmu (contoh: Felis malasikus)." },
+      { mood: "santai", text: "Dengerin 1 lagu instrumental sambil tutup mata selama 90 detik." },
+      { mood: "santai", text: "Minum segelas air putih pelan-pelan dan tarik napas dalam 4 kali." },
+      { mood: "kilat", text: "Rapihin 5 benda yang paling berantakan di meja atau kasurmu sekarang." },
+      { mood: "kilat", text: "Ketik ide aplikasi absurd dalam 1 kalimat di kanvas bawah." }
+    ];
+
+    let selectedMood = "all";
+    const questTextEl = document.getElementById("quest-text");
+    const questMoodEl = document.getElementById("quest-mood");
+    const rollBtn = document.getElementById("roll-quest");
+
+    document.querySelectorAll("#mood-filters button").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#mood-filters button").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMood = btn.dataset.mood;
+      });
+    });
+
+    rollBtn.addEventListener("click", () => {
+      const pool = selectedMood === "all" ? quests : quests.filter((q) => q.mood === selectedMood);
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      questMoodEl.textContent = pick.mood.toUpperCase();
+      questTextEl.textContent = pick.text;
+    });
+
+    // --- 2. BUBBLE WRAP + WEB AUDIO POP ---
+    const bubbleGrid = document.getElementById("bubble-grid");
+    const popCounterEl = document.getElementById("pop-counter");
+    let totalPopped = 0;
+    let audioCtx = null;
+
+    function playPopSound() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "triangle";
+        const baseFreq = 260 + Math.random() * 180;
+        osc.frequency.setValueAtTime(baseFreq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(70, audioCtx.currentTime + 0.07);
+        gain.gain.setValueAtTime(0.18, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.07);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.075);
+      } catch (_) {}
+    }
+
+    function popBubble(el) {
+      if (!el.classList.contains("popped")) {
+        el.classList.add("popped");
+        totalPopped += 1;
+        popCounterEl.textContent = `Popped: ${totalPopped}`;
+        playPopSound();
+      }
+    }
+
+    function createBubbles(count = 32) {
+      bubbleGrid.innerHTML = "";
+      for (let i = 0; i < count; i++) {
+        const b = document.createElement("div");
+        b.className = "bubble";
+        b.addEventListener("pointerdown", () => popBubble(b));
+        b.addEventListener("pointerenter", (e) => {
+          if (e.buttons === 1) popBubble(b);
+        });
+        bubbleGrid.appendChild(b);
+      }
+    }
+
+    document.getElementById("reset-bubbles").addEventListener("click", () => createBubbles(32));
+    createBubbles(32);
+
+    // --- 3. NEON SKETCHPAD ---
+    const canvas = document.getElementById("pad");
+    const ctx = canvas.getContext("2d");
+    let drawing = false;
+    let currentColor = "#38d9a9";
+    let brushSize = 5;
+
+    function resizeCanvas() {
+      const rect = canvas.getBoundingClientRect();
+      const snapshot = ctx.getImageData(0, 0, canvas.width || 1, canvas.height || 1);
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      ctx.putImageData(snapshot, 0, 0);
+    }
+
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top
+      };
+    }
+
+    canvas.addEventListener("pointerdown", (e) => {
+      drawing = true;
+      const { x, y } = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!drawing) return;
+      const { x, y } = getPos(e);
+      ctx.lineTo(x, y);
+      ctx.strokeStyle = currentColor;
+      ctx.lineWidth = brushSize;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      ctx.shadowBlur = 10;
+      ctx.shadowColor = currentColor;
+      ctx.stroke();
+    });
+
+    ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => {
+      canvas.addEventListener(ev, () => {
+        drawing = false;
+        ctx.shadowBlur = 0;
+      });
+    });
+
+    document.querySelectorAll(".swatch").forEach((sw) => {
+      sw.addEventListener("click", () => {
+        document.querySelectorAll(".swatch").forEach((s) => s.classList.remove("selected"));
+        sw.classList.add("selected");
+        currentColor = sw.dataset.color;
+      });
+    });
+
+    document.getElementById("brush-size").addEventListener("input", (e) => {
+      brushSize = Number(e.target.value);
+    });
+
+    document.getElementById("clear-canvas").addEventListener("click", () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+  </script>
+</body>
+</html>
